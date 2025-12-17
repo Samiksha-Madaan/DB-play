@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+//
+// =====================
+// MODELS
+// =====================
+//
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  tier      String?
+  domain    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs      Job[]
+}
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  name      String
+  rollNo    String   @unique
+  email     String?  @unique
+  branch    String?
+  cgpa      Float?
+  skills    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications Application[]
+}
+
+model Job {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  title      String
+  ctcLpa     Float
+  location   String?
+  minCgpa    Float?
+  branches   String?
+  skills     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications Application[]
+}
+
+enum Stage {
+  APPLIED
+  SHORTLISTED
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  jobId     Int
+  stage     Stage    @default(APPLIED)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, jobId])
+}
